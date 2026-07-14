@@ -1,0 +1,105 @@
+<svg viewBox="0 0 820 600" xmlns="http://www.w3.org/2000/svg" role="img" font-family="ui-sans-serif, system-ui, sans-serif">
+  <title>Sonic Springs single-node wiring diagram</title>
+  <desc>Power, ESP32-S3, level shifter, MPU6050 accelerometer and WS2812B LED strip with color-coded wires: red 5V, orange 3.3V, white ground, green LED data, blue I2C SDA, purple I2C SCL.</desc>
+
+  <rect x="0" y="0" width="820" height="600" rx="10" fill="#15171c"/>
+
+  <style>
+    .box { fill: #20242b; stroke: #3a3d44; stroke-width: 1.5; }
+    .title { fill: #e8eaed; font-size: 14px; font-weight: 700; }
+    .pin { fill: #a0a4ab; font-size: 11px; }
+    .note { fill: #a0a4ab; font-size: 11px; }
+    .lbl { font-size: 10.5px; font-weight: 600; }
+    .w { stroke-width: 3; fill: none; stroke-linecap: round; }
+    .red { stroke: #e5484d; } .org { stroke: #f5a524; } .gnd { stroke: #f5f5f5; }
+    .grn { stroke: #30a46c; } .blu { stroke: #4493f8; } .pur { stroke: #a855f7; }
+    .dot-red{fill:#e5484d}.dot-org{fill:#f5a524}.dot-gnd{fill:#f5f5f5}.dot-grn{fill:#30a46c}.dot-blu{fill:#4493f8}.dot-pur{fill:#a855f7}
+  </style>
+
+  <!-- ===== Power rails ===== -->
+  <line class="w red" x1="70" y1="58" x2="780" y2="58"/>
+  <text x="60" y="50" text-anchor="end" class="lbl" fill="#e5484d">+5V</text>
+  <line class="w gnd" x1="70" y1="558" x2="780" y2="558"/>
+  <text x="60" y="563" text-anchor="end" class="lbl" fill="#f5f5f5">GND</text>
+
+  <!-- ===== USB-C breakout (power) ===== -->
+  <rect class="box" x="70" y="250" width="120" height="80" rx="8"/>
+  <text x="130" y="282" text-anchor="middle" class="title">USB-C</text>
+  <text x="130" y="300" text-anchor="middle" class="pin">breakout</text>
+  <text x="130" y="316" text-anchor="middle" class="note">(from Anker)</text>
+  <line class="w red" x1="150" y1="250" x2="150" y2="58"/>
+  <line class="w gnd" x1="110" y1="330" x2="110" y2="558"/>
+
+  <!-- ===== ESP32-S3 ===== -->
+  <rect class="box" x="250" y="190" width="170" height="210" rx="8"/>
+  <text x="335" y="220" text-anchor="middle" class="title">ESP32-S3</text>
+  <circle cx="250" cy="250" r="3" class="dot-red"/><text x="258" y="254" class="pin">5Vin</text>
+  <circle cx="250" cy="375" r="3" class="dot-gnd"/><text x="258" y="379" class="pin">GND</text>
+  <line class="w red" x1="150" y1="58" x2="150" y2="250"/>
+  <line class="w red" x1="150" y1="250" x2="250" y2="250"/>
+  <line class="w gnd" x1="200" y1="558" x2="200" y2="375"/>
+  <line class="w gnd" x1="200" y1="375" x2="250" y2="375"/>
+  <circle cx="420" cy="240" r="3" class="dot-org"/><text x="412" y="244" text-anchor="end" class="pin">3V3</text>
+  <circle cx="420" cy="280" r="3" class="dot-grn"/><text x="412" y="284" text-anchor="end" class="pin">GPIO48</text>
+  <circle cx="420" cy="320" r="3" class="dot-blu"/><text x="412" y="324" text-anchor="end" class="pin">GPIO8</text>
+  <circle cx="420" cy="360" r="3" class="dot-pur"/><text x="412" y="364" text-anchor="end" class="pin">GPIO9</text>
+
+  <!-- ===== Level shifter ===== -->
+  <rect class="box" x="500" y="200" width="130" height="160" rx="8"/>
+  <text x="565" y="228" text-anchor="middle" class="title">Level</text>
+  <text x="565" y="245" text-anchor="middle" class="title">shifter</text>
+  <circle cx="500" cy="270" r="3" class="dot-grn"/><text x="508" y="274" class="pin">LV1</text>
+  <circle cx="500" cy="300" r="3" class="dot-org"/><text x="508" y="304" class="pin">LV</text>
+  <circle cx="565" cy="200" r="3" class="dot-red"/><text x="565" y="192" text-anchor="middle" class="pin">HV</text>
+  <circle cx="630" cy="280" r="3" class="dot-grn"/><text x="624" y="276" text-anchor="end" class="pin">HV1</text>
+  <circle cx="565" cy="360" r="3" class="dot-gnd"/><text x="565" y="375" text-anchor="middle" class="pin">GND</text>
+  <line class="w red" x1="565" y1="58" x2="565" y2="200"/>
+  <line class="w gnd" x1="565" y1="558" x2="565" y2="360"/>
+  <path class="w org" d="M420,240 L460,240 L460,300 L500,300"/>
+  <path class="w grn" d="M420,280 L450,280 L450,270 L500,270"/>
+
+  <!-- ===== Resistor + LED strip ===== -->
+  <rect x="648" y="272" width="34" height="16" rx="3" fill="#20242b" stroke="#30a46c" stroke-width="1.5"/>
+  <text x="665" y="266" text-anchor="middle" class="note">330Ω</text>
+  <line class="w grn" x1="630" y1="280" x2="648" y2="280"/>
+  <line class="w grn" x1="682" y1="280" x2="710" y2="290"/>
+
+  <rect class="box" x="710" y="230" width="90" height="150" rx="8"/>
+  <text x="755" y="262" text-anchor="middle" class="title">WS2812B</text>
+  <text x="755" y="279" text-anchor="middle" class="pin">150 LEDs</text>
+  <circle cx="710" cy="250" r="3" class="dot-red"/><text x="718" y="254" class="pin">+5V</text>
+  <circle cx="710" cy="290" r="3" class="dot-grn"/><text x="718" y="294" class="pin">DIN</text>
+  <circle cx="710" cy="360" r="3" class="dot-gnd"/><text x="718" y="364" class="pin">GND</text>
+  <line class="w red" x1="755" y1="58" x2="755" y2="230"/>
+  <line class="w red" x1="710" y1="250" x2="690" y2="250"/><line class="w red" x1="690" y1="250" x2="690" y2="58"/>
+  <line class="w gnd" x1="710" y1="360" x2="690" y2="360"/><line class="w gnd" x1="690" y1="360" x2="690" y2="558"/>
+  <!-- bulk cap -->
+  <line x1="660" y1="190" x2="680" y2="190" stroke="#e5484d" stroke-width="3"/>
+  <line x1="662" y1="196" x2="678" y2="196" stroke="#f5f5f5" stroke-width="3"/>
+  <line class="w red" x1="670" y1="178" x2="670" y2="190"/>
+  <line class="w gnd" x1="670" y1="196" x2="670" y2="208"/>
+  <text x="700" y="186" class="note">1000µF</text>
+
+  <!-- ===== MPU6050 ===== -->
+  <rect class="box" x="250" y="450" width="170" height="80" rx="8"/>
+  <text x="335" y="478" text-anchor="middle" class="title">MPU6050</text>
+  <text x="335" y="495" text-anchor="middle" class="note">accelerometer</text>
+  <circle cx="280" cy="450" r="3" class="dot-org"/><text x="280" y="442" text-anchor="middle" class="pin">VCC</text>
+  <circle cx="320" cy="450" r="3" class="dot-blu"/><text x="320" y="442" text-anchor="middle" class="pin">SDA</text>
+  <circle cx="360" cy="450" r="3" class="dot-pur"/><text x="360" y="442" text-anchor="middle" class="pin">SCL</text>
+  <circle cx="400" cy="450" r="3" class="dot-gnd"/><text x="400" y="442" text-anchor="middle" class="pin">GND</text>
+  <path class="w org" d="M460,240 L460,420 L280,420 L280,450"/>
+  <path class="w blu" d="M420,320 L435,320 L435,432 L320,432 L320,450"/>
+  <path class="w pur" d="M420,360 L428,360 L428,438 L360,438 L360,450"/>
+  <line class="w gnd" x1="400" y1="450" x2="400" y2="558"/>
+
+  <!-- ===== Legend ===== -->
+  <g transform="translate(70,578)">
+    <line class="w red" x1="0" y1="0" x2="18" y2="0"/><text x="24" y="4" class="note">+5V</text>
+    <line class="w org" x1="70" y1="0" x2="88" y2="0"/><text x="94" y="4" class="note">+3.3V</text>
+    <line class="w gnd" x1="150" y1="0" x2="168" y2="0"/><text x="174" y="4" class="note">GND (white)</text>
+    <line class="w grn" x1="280" y1="0" x2="298" y2="0"/><text x="304" y="4" class="note">data</text>
+    <line class="w blu" x1="350" y1="0" x2="368" y2="0"/><text x="374" y="4" class="note">SDA</text>
+    <line class="w pur" x1="420" y1="0" x2="438" y2="0"/><text x="444" y="4" class="note">SCL</text>
+  </g>
+</svg>

@@ -1,0 +1,51 @@
+<svg viewBox="0 0 900 588" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" role="img">
+<title>Node 3 wiring across two tiny breadboards</title>
+<desc>Compact build for the smaller enclosure: power and ground use breadboard rows as rails on board A; 3.3 V and the MPU are on board B; signal wires run pin to pin.</desc>
+<rect x="6" y="6" width="888" height="576" rx="14" fill="#1b1e26"/>
+
+<rect x="30" y="40" width="430" height="30" rx="5" fill="#ff6b6b"/>
+<text x="44" y="60" font-size="13" font-weight="500" fill="#4a1010">5 V rail — breadboard A (one row)</text>
+<circle cx="46" cy="96" r="4" fill="#ff6b6b"/><text x="62" y="100" font-size="14" fill="#e6e9ef">USB-C breakout 5 V — source</text>
+<circle cx="46" cy="124" r="4" fill="#ff6b6b"/><text x="62" y="128" font-size="14" fill="#e6e9ef">ESP32 5Vin — power in</text>
+<circle cx="46" cy="152" r="4" fill="#ff6b6b"/><text x="62" y="156" font-size="14" fill="#e6e9ef">level shifter HV</text>
+<circle cx="46" cy="180" r="4" fill="#ff6b6b"/><text x="62" y="184" font-size="14" fill="#e6e9ef">LED strip +5 V</text>
+<circle cx="46" cy="208" r="4" fill="#ff6b6b"/><text x="62" y="212" font-size="14" fill="#e6e9ef">capacitor +</text>
+
+<rect x="30" y="244" width="430" height="30" rx="5" fill="#d4d8e0"/>
+<text x="44" y="264" font-size="13" font-weight="500" fill="#2a2e38">GND — breadboard A · 2 rows bridged</text>
+<circle cx="46" cy="300" r="4" fill="#d4d8e0"/><text x="62" y="304" font-size="14" fill="#e6e9ef">USB-C breakout GND</text>
+<circle cx="46" cy="328" r="4" fill="#d4d8e0"/><text x="62" y="332" font-size="14" fill="#e6e9ef">ESP32 GND</text>
+<circle cx="46" cy="356" r="4" fill="#d4d8e0"/><text x="62" y="360" font-size="14" fill="#e6e9ef">level shifter GND</text>
+<circle cx="46" cy="384" r="4" fill="#d4d8e0"/><text x="62" y="388" font-size="14" fill="#e6e9ef">LED strip GND</text>
+<circle cx="46" cy="412" r="4" fill="#d4d8e0"/><text x="62" y="416" font-size="14" fill="#e6e9ef">capacitor − (stripe leg)</text>
+<circle cx="46" cy="440" r="4" fill="#d4d8e0"/><text x="62" y="444" font-size="14" fill="#e6e9ef">jumper → board B GND</text>
+
+<rect x="490" y="40" width="380" height="30" rx="5" fill="#ffb454"/>
+<text x="504" y="60" font-size="13" font-weight="500" fill="#5a3a00">3.3 V rail — breadboard B (one row)</text>
+<circle cx="506" cy="96" r="4" fill="#ffb454"/><text x="522" y="100" font-size="14" fill="#e6e9ef">ESP32 3V3</text>
+<circle cx="506" cy="124" r="4" fill="#ffb454"/><text x="522" y="128" font-size="14" fill="#e6e9ef">level shifter LV</text>
+<circle cx="506" cy="152" r="4" fill="#ffb454"/><text x="522" y="156" font-size="14" fill="#e6e9ef">MPU VCC</text>
+
+<rect x="490" y="180" width="380" height="64" rx="8" fill="#262b36" stroke="#353b48"/>
+<text x="504" y="204" font-size="13" font-weight="500" fill="#e6e9ef">MPU6050 — plugs into board B</text>
+<text x="504" y="226" font-size="13" fill="#98a2b3">Stick board B firmly to the enclosure so it feels impacts.</text>
+
+<text x="490" y="288" font-size="13" font-weight="500" fill="#98a2b3">direct wires — pin to pin, no breadboard</text>
+<circle cx="506" cy="316" r="4" fill="#4ade80"/><text x="522" y="320" font-size="14" fill="#e6e9ef">ESP32 GPIO 48 → shifter LV1</text>
+<circle cx="506" cy="344" r="4" fill="#4ade80"/><text x="522" y="348" font-size="14" fill="#e6e9ef">shifter HV1 → [470 Ω] → strip DIN</text>
+<circle cx="506" cy="372" r="4" fill="#60a5fa"/><text x="522" y="376" font-size="14" fill="#e6e9ef">ESP32 GPIO 8 → MPU SDA</text>
+<circle cx="506" cy="400" r="4" fill="#c084fc"/><text x="522" y="404" font-size="14" fill="#e6e9ef">ESP32 GPIO 9 → MPU SCL</text>
+
+<rect x="490" y="430" width="380" height="64" rx="8" fill="#262b36" stroke="#353b48"/>
+<text x="504" y="454" font-size="13" fill="#98a2b3">Cap 1000 µF bridges the 5 V and GND rows (stripe → GND).</text>
+<text x="504" y="476" font-size="13" fill="#98a2b3">470 Ω sits across two rows on board A, in the DIN line.</text>
+
+<line x1="30" y1="524" x2="870" y2="524" stroke="#353b48"/>
+<text x="30" y="552" font-size="12.5" fill="#98a2b3">wire colors:</text>
+<circle cx="118" cy="548" r="4" fill="#ff6b6b"/><text x="128" y="552" font-size="12.5" fill="#98a2b3">5 V</text>
+<circle cx="170" cy="548" r="4" fill="#d4d8e0"/><text x="180" y="552" font-size="12.5" fill="#98a2b3">GND (white)</text>
+<circle cx="278" cy="548" r="4" fill="#ffb454"/><text x="288" y="552" font-size="12.5" fill="#98a2b3">3.3 V</text>
+<circle cx="346" cy="548" r="4" fill="#4ade80"/><text x="356" y="552" font-size="12.5" fill="#98a2b3">data</text>
+<circle cx="404" cy="548" r="4" fill="#60a5fa"/><text x="414" y="552" font-size="12.5" fill="#98a2b3">SDA</text>
+<circle cx="458" cy="548" r="4" fill="#c084fc"/><text x="468" y="552" font-size="12.5" fill="#98a2b3">SCL</text>
+</svg>

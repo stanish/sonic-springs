@@ -1,0 +1,17 @@
+{
+  "name": "sonic-springs",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "build:firmware": "tsc && vite build && rm -rf firmware/data && cp -r dist firmware/data",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "typescript": "~6.0.2",
+    "vite": "^8.0.12"
+  }
+}
