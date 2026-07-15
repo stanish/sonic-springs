@@ -608,3 +608,19 @@ kbd {
     min-height: 0;
   }
 }
+
+/* Phone-sized: stacked, the ring preview sits on top and takes half the screen,
+   leaving the controls sharing what's left with the sticky diagnostics. Drop the
+   preview and give the panel the whole viewport. Tablets have the real estate
+   for both, so they keep it — and phones in landscape are already fine, since
+   the panel is a full-height column with the preview beside it, not above it. */
+@media (max-width: 600px) {
+  .viz-area {
+    display: none;
+  }
+
+  .admin-panel {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+}
