@@ -77,7 +77,7 @@ export const DEFAULT_NODE_CONFIG: NodeConfig = {
 
 export const DEFAULT_SYSTEM_CONFIG: SystemConfig = {
   maxBrightness: 0.25,
-  idleTimeoutMs: 60_000,
+  idleTimeoutMs: 4_000,
   crossNodeEnabled: true,
   idleProfile: 'breathe',
   idleColors: {

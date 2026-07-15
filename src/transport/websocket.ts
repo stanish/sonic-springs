@@ -1,5 +1,9 @@
 import type { NodeConfig, SystemConfig, ActiveMode, IdleProfile, RGB } from '../engine/types.ts';
 
+// The hub sends two shapes on the same channel: a full "state" (on connect and
+// every couple of seconds) and a cheap "live" tick at rate. The live tick omits
+// config and system — sending those 10x/sec fragmented the hub's heap — so both
+// are optional here and consumers must guard before reading them.
 export interface EspNode {
   id: number;
   isHub: boolean;
@@ -7,7 +11,7 @@ export interface EspNode {
   momentum: number;
   lastIntensity: number;
   lastImpactMs: number;
-  config: {
+  config?: {
     sensitivityThreshold: number;
     debounceMs: number;
     activeMode: ActiveMode;
@@ -20,7 +24,7 @@ export interface EspNode {
 
 export interface EspState {
   nodes: EspNode[];
-  system: {
+  system?: {
     maxBrightness: number;
     idleTimeoutMs: number;
     crossNodeEnabled: boolean;
@@ -28,6 +32,9 @@ export interface EspState {
     idleColors: Record<IdleProfile, RGB>;
     momentumGain: number;
     spinSpeedMax: number;
+    spinCycleColors: boolean;
+    cycleModesEnabled: boolean;
+    cycleMode: ActiveMode;
   };
 }
 
@@ -73,7 +80,8 @@ export class WebSocketTransport {
     this.ws.onmessage = (e: MessageEvent) => {
       try {
         const msg = JSON.parse(e.data as string);
-        if (msg.type === 'state' && this.onState) this.onState(msg);
+        // 'state' carries config + system; 'live' is the cheap tick with neither.
+        if ((msg.type === 'state' || msg.type === 'live') && this.onState) this.onState(msg);
         if (msg.type === 'sensor' && this.onSensor) this.onSensor(msg);
         if (msg.type === 'heartbeat' && this.onHeartbeat) this.onHeartbeat(msg);
       } catch { /* ignore malformed messages */ }

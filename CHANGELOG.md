@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fixed the hub's web server dying over hours** (the v0.1.0 blocker). The hub was serializing every node's full config — colors, diameter, thresholds — into a fresh JSON document and String **ten times a second**, then discarding both. Over a night that churn fragmented the heap until the server couldn't allocate for a new connection: the AP stayed up, but pages stopped loading and settings stopped saving. Confirmed in the field — power-cycling the *hub* restored it, because the role moved to a node with a fresh heap. Three changes: config and system config now ship on connect and every 2s instead of on every tick; a new lightweight `live` message carries only what actually changes at 10 Hz; and the serialize buffer is reused rather than reallocated per broadcast.
+- **Heap telemetry** — nodes log free heap, largest contiguous block, and client count every 10s. Fragmentation shows up as the largest block collapsing while free heap still looks healthy.
+- **Idle timeout default 60s → 4s.** The old value held the *active* mode at full for 59 seconds after the last jump. Modes that render nothing once their burst ends (Strobe) left the trampoline dark that whole time — a trip hazard in a dark field, and one that mode-cycling would land on periodically. The slider range is now 2–30s.
 - **Sensitivity is now a percentage** — 100% = most sensitive, 0% = least, in 5% steps. It previously exposed the raw detection threshold, where a *lower* number meant *more* sensitive, which read backwards.
 - **Rebalanced the sensitivity range**, fixing the "no headroom" issue from v0.1.0. The floor moved to `0.02` (was `0.10` — exactly where the field-tuned default sat, so a node reading cold had nowhere to go), and the ceiling to `0.85` (was `1.0`; since `MAX_EXCESS_RATIO` is 0.85, any threshold above it could never fire, making the top of the old range dead settings). The default now reads **90%**, with room in both directions.
 

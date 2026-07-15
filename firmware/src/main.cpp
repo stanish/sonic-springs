@@ -320,9 +320,17 @@ void loop() {
                                                        : (uint8_t)(255UL * softElapsed / SOFT_START_MS));
     FastLED.show();
 
-    // ---- Periodic state broadcast to the UI (hub only) — drives all node rings ----
+    // ---- Live tick to the UI (hub only) — drives all node rings ----
+    static uint32_t lastLiveBcast = 0;
+    if (webStarted && now - lastLiveBcast >= 100) {
+        lastLiveBcast = now;
+        webBroadcastLive();
+    }
+
+    // ---- Full state (configs + system) at a low rate. Config changes are rare,
+    //      so this only needs to be often enough to catch mesh config drift. ----
     static uint32_t lastStateBcast = 0;
-    if (webStarted && now - lastStateBcast >= 100) {
+    if (webStarted && now - lastStateBcast >= 2000) {
         lastStateBcast = now;
         webBroadcastState();
     }
@@ -331,5 +339,15 @@ void loop() {
     if (webStarted && now - lastHeartbeat >= HEARTBEAT_INTERVAL) {
         lastHeartbeat = now;
         webSendHeartbeat();
+    }
+
+    // ---- Heap telemetry. Fragmentation is `largest` collapsing while `free`
+    //      still looks fine — that's what kills the web server over hours. ----
+    static uint32_t lastHeapLog = 0;
+    if (now - lastHeapLog >= 10000) {
+        lastHeapLog = now;
+        Serial.printf("HEAP free=%u largest=%u min=%u ws=%u hub=%d\n",
+                      ESP.getFreeHeap(), ESP.getMaxAllocHeap(), ESP.getMinFreeHeap(),
+                      webStarted ? webClientCount() : 0, meshIsHub() ? 1 : 0);
     }
 }

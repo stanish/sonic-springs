@@ -65,6 +65,39 @@ static const char* stateToStr(NodeState s) {
 
 // ---- JSON builders ----
 
+// One reused serialize buffer. Building a fresh String per broadcast churned
+// the heap badly enough to fragment it over a few hours, at which point the
+// server could no longer allocate for new connections — the AP stayed up but
+// pages stopped loading.
+static char wsBuf[2560];
+
+static void wsSendAll(JsonDocument& doc) {
+    size_t n = serializeJson(doc, wsBuf, sizeof(wsBuf));
+    if (n > 0 && n < sizeof(wsBuf)) ws.textAll(wsBuf, n);
+}
+
+// Live tick: only the fields that actually change frame to frame. Broadcast at
+// rate. Deliberately excludes config + system — those are events, not state,
+// and shipping them 10x/sec was the bulk of the churn.
+static void buildLiveJson(JsonDocument& doc) {
+    doc["type"] = "live";
+    JsonArray nodes = doc["nodes"].to<JsonArray>();
+    MeshNodeSnapshot snap[8];
+    uint8_t cnt = meshSnapshot(millis(), snap, 8);
+    for (uint8_t i = 0; i < cnt; i++) {
+        JsonObject n = nodes.add<JsonObject>();
+        n["id"] = snap[i].id;
+        n["isHub"] = snap[i].isHub;
+        n["state"] = stateToStr((NodeState)snap[i].state);
+        n["momentum"] = snap[i].momentum;
+        n["lastIntensity"] = snap[i].lastIntensity;
+        n["lastImpactMs"] = snap[i].lastImpactMs;
+    }
+}
+
+// Full state: live fields plus every node's config and the system config. Sent
+// on connect and periodically at a low rate — enough to pick up config drift
+// from the mesh without paying for it on every tick.
 static void buildStateJson(JsonDocument& doc) {
     doc["type"] = "state";
 
@@ -230,9 +263,8 @@ static void onWsEvent(AsyncWebSocket* server, AsyncWebSocketClient* client,
         Serial.printf("WS client %u connected\n", client->id());
         JsonDocument doc;
         buildStateJson(doc);
-        String out;
-        serializeJson(doc, out);
-        client->text(out);
+        size_t n = serializeJson(doc, wsBuf, sizeof(wsBuf));
+        if (n > 0 && n < sizeof(wsBuf)) client->text(wsBuf, n);
 
     } else if (type == WS_EVT_DISCONNECT) {
         Serial.printf("WS client %u disconnected\n", client->id());
@@ -283,9 +315,14 @@ void webBroadcastState() {
     if (ws.count() == 0) return;
     JsonDocument doc;
     buildStateJson(doc);
-    String out;
-    serializeJson(doc, out);
-    ws.textAll(out);
+    wsSendAll(doc);
+}
+
+void webBroadcastLive() {
+    if (ws.count() == 0) return;
+    JsonDocument doc;
+    buildLiveJson(doc);
+    wsSendAll(doc);
 }
 
 void webSendSensor(float intensity, float momentum) {
@@ -294,9 +331,7 @@ void webSendSensor(float intensity, float momentum) {
     doc["type"] = "sensor";
     doc["intensity"] = intensity;
     doc["momentum"] = momentum;
-    String out;
-    serializeJson(doc, out);
-    ws.textAll(out);
+    wsSendAll(doc);
 }
 
 void webSendHeartbeat() {
@@ -306,10 +341,10 @@ void webSendHeartbeat() {
     doc["uptime"] = millis();
     doc["heap"] = ESP.getFreeHeap();
     doc["rssi"] = WiFi.softAPgetStationNum();
-    String out;
-    serializeJson(doc, out);
-    ws.textAll(out);
+    wsSendAll(doc);
 }
+
+uint8_t webClientCount() { return ws.count(); }
 
 bool webConsumeConfigDirty() {
     if (!configDirty) return false;

@@ -513,7 +513,7 @@ export class AdminPanel {
     setupSystemSection.appendChild(setupSysHeader);
 
     setupSystemSection.appendChild(createSelect('Idle Profile', IDLE_PROFILES, system.idleProfile, v => onSystemChange({ idleProfile: v })));
-    setupSystemSection.appendChild(createSlider('Idle Timeout', 5, 120, 5, system.idleTimeoutMs / 1000, 's', v => onSystemChange({ idleTimeoutMs: v * 1000 })).el);
+    setupSystemSection.appendChild(createSlider('Idle Timeout', 2, 30, 1, system.idleTimeoutMs / 1000, 's', v => onSystemChange({ idleTimeoutMs: v * 1000 })).el);
     setupSystemSection.appendChild(createToggle('Cross-Node Effects', system.crossNodeEnabled, v => onSystemChange({ crossNodeEnabled: v })));
     setupSystemSection.appendChild(createToggle('Cycle Modes', system.cycleModesEnabled, v => onSystemChange({ cycleModesEnabled: v })));
 

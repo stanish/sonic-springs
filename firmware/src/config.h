@@ -146,7 +146,11 @@ inline NodeConfig defaultNodeConfig() {
 inline SystemConfig defaultSystemConfig() {
     return {
         .maxBrightness = 0.25f,
-        .idleTimeoutMs = 60000,
+        .idleTimeoutMs = 4000,   // active mode lingers this long after the last
+                                 // jump, then crossfades to idle. Keep it short:
+                                 // some modes (Strobe) render nothing once their
+                                 // burst ends, so a long value leaves the
+                                 // trampoline dark — a trip hazard after dark.
         .crossNodeEnabled = true,
         .idleProfile = IdleProfile::BREATHE,
         .idleColors = {

@@ -5,8 +5,15 @@
 // Pointers are stored — the objects must outlive the server.
 void webSetup(NodeRuntime& node, SystemConfig& system);
 
-// Send state snapshot to all connected clients
+// Full snapshot (live fields + every node's config + system config).
+// Send on connect and periodically at a low rate — it's the expensive one.
 void webBroadcastState();
+
+// Live tick: just the fields that change frame to frame. Cheap; send at rate.
+void webBroadcastLive();
+
+// Connected WebSocket clients (diagnostics).
+uint8_t webClientCount();
 
 // Notify clients of a sensor impact
 void webSendSensor(float intensity, float momentum);

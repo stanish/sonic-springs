@@ -182,12 +182,14 @@ if (isEmbedded) {
   wsTransport = new WebSocketTransport(`ws://${window.location.host}/ws`);
   const lastImpactSeen: Record<number, number> = {};
   wsTransport.onState = (state) => {
-    Object.assign(systemConfig, state.system);
+    // Live ticks carry only the fields that change; config + system arrive on
+    // the periodic full 'state' message, so both are optional here.
+    if (state.system) Object.assign(systemConfig, state.system);
     // Mirror every mesh node's config + live state onto the local rings.
     for (const ns of state.nodes) {
       const node = nodes[ns.id];
       if (!node) continue;
-      Object.assign(node.config, ns.config);
+      if (ns.config) Object.assign(node.config, ns.config);
       node.state = ns.state as NodeRuntime['state'];
       node.momentum = ns.momentum;
       // A change in the device's impact timestamp = a fresh hit: flash the
