@@ -1,5 +1,6 @@
 import type { NodeConfig, NodeRuntime, SystemConfig, ActiveMode, IdleProfile, RGB, NodeId, ModeDefaults, ModeDefaultsMap, NodeOffsets } from '../engine/types.ts';
-import { NODE_COLORS, ledsForDiameter, FIELD_RANGES, LEDS_PER_NODE, DEFAULT_NODE_CONFIG } from '../engine/types.ts';
+import { NODE_COLORS, ledsForDiameter, FIELD_RANGES, LEDS_PER_NODE, DEFAULT_NODE_CONFIG,
+         sensitivityToPercent, percentToSensitivity } from '../engine/types.ts';
 import { LedRingRenderer } from '../viz/led-ring.ts';
 import { renderNode } from '../engine/modes/index.ts';
 import { applyImpact } from '../engine/momentum.ts';
@@ -598,9 +599,11 @@ export class AdminPanel {
       // Per-node detection — plain values, all default the same; trim per node for hot/cold.
       const f = FIELD_RANGES;
 
-      const sensitivity = createStepper('Sensitivity', f.sensitivity.min, f.sensitivity.max, f.sensitivity.step,
-        node.config.sensitivityThreshold, f.sensitivity.unit, f.sensitivity.decimals,
-        v => onNodeChange(node.id, { sensitivityThreshold: v }));
+      // Shown as a percentage — 100% is most sensitive. Converted to/from the
+      // underlying threshold, which is what the firmware actually stores.
+      const sensitivity = createStepper('Sensitivity', 0, 100, 5,
+        sensitivityToPercent(node.config.sensitivityThreshold), '%', 0,
+        v => onNodeChange(node.id, { sensitivityThreshold: percentToSensitivity(v) }));
       card.appendChild(sensitivity.el);
 
       const debounce = createStepper('Debounce', f.debounce.min, f.debounce.max, f.debounce.step,
@@ -673,7 +676,7 @@ export class AdminPanel {
     for (const [id, s] of this.nodeTuneSteppers) {
       const cfg = this.nodes[id]?.config;
       if (!cfg) continue;
-      s.sensitivity.setValue(cfg.sensitivityThreshold);
+      s.sensitivity.setValue(sensitivityToPercent(cfg.sensitivityThreshold));
       s.debounce.setValue(cfg.debounceMs);
     }
   }

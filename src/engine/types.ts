@@ -137,7 +137,24 @@ export const DEFAULT_NODE_OFFSETS: NodeOffsets = {
 
 /** Min/max/step metadata for the numeric controls. */
 export const FIELD_RANGES = {
-  sensitivity: { min: 0.1, max: 1.0, step: 0.05, unit: '', decimals: 2 },
+  // Detection threshold bounds — never shown directly; the UI presents a
+  // percentage (see below). 0.02 is a hair trigger. 0.85 is MAX_EXCESS_RATIO,
+  // the ratio a maximum-force jump produces, so the span covers exactly the
+  // detectable band — a threshold above it could never fire at all.
+  sensitivity: { min: 0.02, max: 0.85 },
   debounce:    { min: 20,  max: 500, step: 10,   unit: 'ms', decimals: 0 },
   decay:       { min: 200, max: 5000, step: 100, unit: 'ms', decimals: 0 },
 } as const;
+
+// Sensitivity is stored and sent as a detection threshold, where a LOWER value
+// means MORE sensitive — backwards to read. The UI shows it as a plain
+// percentage instead: 100% = most sensitive (lowest threshold), 0% = least.
+export function sensitivityToPercent(threshold: number): number {
+  const { min, max } = FIELD_RANGES.sensitivity;
+  return Math.round((1 - (threshold - min) / (max - min)) * 100);
+}
+
+export function percentToSensitivity(percent: number): number {
+  const { min, max } = FIELD_RANGES.sensitivity;
+  return min + (1 - percent / 100) * (max - min);
+}

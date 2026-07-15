@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Sensitivity is now a percentage** — 100% = most sensitive, 0% = least, in 5% steps. It previously exposed the raw detection threshold, where a *lower* number meant *more* sensitive, which read backwards.
+- **Rebalanced the sensitivity range**, fixing the "no headroom" issue from v0.1.0. The floor moved to `0.02` (was `0.10` — exactly where the field-tuned default sat, so a node reading cold had nowhere to go), and the ceiling to `0.85` (was `1.0`; since `MAX_EXCESS_RATIO` is 0.85, any threshold above it could never fire, making the top of the old range dead settings). The default now reads **90%**, with room in both directions.
+
+Both are UI-only — the firmware still stores the threshold — so they deploy with a filesystem upload and no reflash.
+
 ## v0.1.0 — "First Light" (2026-07-15)
 
 The first complete build: three mini-trampolines that react to jumps and to each other, running off-grid on battery in a dark field. Field-tested over a multi-night campout — it ran, it held up, and people jumped on it.
